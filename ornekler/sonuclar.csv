@@ -1,0 +1,13 @@
+﻿dosya;S1;S2;S3;S4;S5;S6;S7;S8;S9;S10;S11;S12;S13;S14;S15;S16;S17;S18;S19;S20;dogru;yanlis;bos;cift;puan;uyarilar
+ogrenci_01_kolay.jpg;D;E;A;B;BOS;E;E;A;E;C;CIFT;E;E;E;E;B;A;C;E;D;15;3;1;1;75.0;Soru 5: BOŞ bırakılmış (en yüksek doluluk %0) | Soru 11: ÇİFT işaret (BC)
+ogrenci_02_kolay.jpg;D;E;A;B;C;E;E;B;CIFT;C;C;E;B;E;E;D;A;C;E;D;19;0;0;1;95.0;Soru 9: ÇİFT işaret (BC)
+ogrenci_03_kolay.jpg;D;E;A;BOS;A;E;E;CIFT;E;C;E;E;D;E;E;C;A;C;A;D;13;5;1;1;65.0;Soru 4: BOŞ bırakılmış (en yüksek doluluk %0) | Soru 8: ÇİFT işaret (AC)
+ogrenci_04_egik.jpg;D;C;B;B;E;E;E;B;C;C;A;A;B;E;E;CIFT;B;E;BOS;D;10;8;1;1;50.0;Soru 16: ÇİFT işaret (BE) | Soru 19: BOŞ bırakılmış (en yüksek doluluk %0)
+ogrenci_05_egik.jpg;D;B;A;CIFT;C;E;E;B;E;C;CIFT;E;B;E;E;D;A;CIFT;E;D;16;1;0;3;80.0;Soru 4: ÇİFT işaret (BE) | Soru 11: ÇİFT işaret (CE) | Soru 18: ÇİFT işaret (BC)
+ogrenci_06_egik.jpg;D;E;C;B;C;E;E;E;BOS;BOS;C;CIFT;B;E;E;A;A;D;E;D;13;4;2;1;65.0;Soru 9: BOŞ bırakılmış (en yüksek doluluk %0) | Soru 10: BOŞ bırakılmış (en yüksek doluluk %0) | Soru 12: ÇİFT işaret (BD)
+ogrenci_07_karanlik.jpg;B;B;A;B;C;A;C;B;E;CIFT;BOS;C;B;A;A;C;A;BOS;E;D;9;8;2;1;45.0;Soru 10: ÇİFT işaret (CE) | Soru 11: BOŞ bırakılmış (en yüksek doluluk %0) | Soru 18: BOŞ bırakılmış (en yüksek doluluk %0)
+ogrenci_08_karanlik.jpg;D;E;A;C;D;E;E;B;E;C;C;E;B;E;E;D;A;BOS;E;D;17;2;1;0;85.0;Soru 18: BOŞ bırakılmış (en yüksek doluluk %0)
+ogrenci_09_golgeli.jpg;D;E;A;B;C;E;E;B;E;C;C;BOS;B;E;E;D;A;C;C;D;18;1;1;0;90.0;Soru 12: BOŞ bırakılmış (en yüksek doluluk %0)
+ogrenci_10_golgeli.jpg;D;B;A;B;C;E;E;B;C;D;C;C;B;E;A;BOS;C;C;D;D;12;7;1;0;60.0;Soru 16: BOŞ bırakılmış (en yüksek doluluk %0)
+ogrenci_11_bulanik.jpg;BOS;CIFT;A;B;C;D;E;B;D;C;C;E;B;E;E;D;A;C;E;B;15;3;1;1;75.0;Soru 1: BOŞ bırakılmış (en yüksek doluluk %0) | Soru 2: ÇİFT işaret (DE)
+ogrenci_12_bulanik.jpg;D;CIFT;A;B;C;E;CIFT;B;E;C;C;E;B;E;E;D;A;C;E;D;18;0;0;2;90.0;Soru 2: ÇİFT işaret (AE) | Soru 7: ÇİFT işaret (BE)

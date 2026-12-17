@@ -1,0 +1,126 @@
+{
+  "normal": [
+    {
+      "profil": "kolay",
+      "kagit": 20,
+      "okunamayan": 0,
+      "kose_isareti_bulunan": 20,
+      "kagit_dogrulugu": 100.0,
+      "soru_dogrulugu": 100.0,
+      "bos_cift_tespiti": "44/44",
+      "ort_sure_ms": 45.8,
+      "dolu_oran_min": 0.785,
+      "bos_oran_max": 0.0
+    },
+    {
+      "profil": "egik",
+      "kagit": 20,
+      "okunamayan": 0,
+      "kose_isareti_bulunan": 19,
+      "kagit_dogrulugu": 100.0,
+      "soru_dogrulugu": 100.0,
+      "bos_cift_tespiti": "38/38",
+      "ort_sure_ms": 44.7,
+      "dolu_oran_min": 0.804,
+      "bos_oran_max": 0.0
+    },
+    {
+      "profil": "karanlik",
+      "kagit": 20,
+      "okunamayan": 0,
+      "kose_isareti_bulunan": 20,
+      "kagit_dogrulugu": 100.0,
+      "soru_dogrulugu": 100.0,
+      "bos_cift_tespiti": "45/45",
+      "ort_sure_ms": 47.7,
+      "dolu_oran_min": 0.543,
+      "bos_oran_max": 0.0
+    },
+    {
+      "profil": "golgeli",
+      "kagit": 20,
+      "okunamayan": 0,
+      "kose_isareti_bulunan": 20,
+      "kagit_dogrulugu": 100.0,
+      "soru_dogrulugu": 100.0,
+      "bos_cift_tespiti": "42/42",
+      "ort_sure_ms": 48.0,
+      "dolu_oran_min": 0.546,
+      "bos_oran_max": 0.0
+    },
+    {
+      "profil": "bulanik",
+      "kagit": 20,
+      "okunamayan": 0,
+      "kose_isareti_bulunan": 20,
+      "kagit_dogrulugu": 100.0,
+      "soru_dogrulugu": 100.0,
+      "bos_cift_tespiti": "33/33",
+      "ort_sure_ms": 44.3,
+      "dolu_oran_min": 0.861,
+      "bos_oran_max": 0.006
+    }
+  ],
+  "zor": [
+    {
+      "profil": "asiri_egim",
+      "kagit": 10,
+      "okunamayan": 1,
+      "kose_isareti_bulunan": 0,
+      "kagit_dogrulugu": 30.0,
+      "soru_dogrulugu": 36.0,
+      "bos_cift_tespiti": "15/19",
+      "ort_sure_ms": 53.3,
+      "dolu_oran_min": 0.0,
+      "bos_oran_max": 0.984
+    },
+    {
+      "profil": "kose_kapali",
+      "kagit": 10,
+      "okunamayan": 0,
+      "kose_isareti_bulunan": 0,
+      "kagit_dogrulugu": 100.0,
+      "soru_dogrulugu": 100.0,
+      "bos_cift_tespiti": "20/20",
+      "ort_sure_ms": 65.8,
+      "dolu_oran_min": 0.773,
+      "bos_oran_max": 0.0
+    },
+    {
+      "profil": "hafif_kalem",
+      "kagit": 10,
+      "okunamayan": 0,
+      "kose_isareti_bulunan": 10,
+      "kagit_dogrulugu": 0.0,
+      "soru_dogrulugu": 6.5,
+      "bos_cift_tespiti": "13/26",
+      "ort_sure_ms": 44.9,
+      "dolu_oran_min": 0.0,
+      "bos_oran_max": 0.0
+    },
+    {
+      "profil": "asiri_karanlik",
+      "kagit": 10,
+      "okunamayan": 10,
+      "kose_isareti_bulunan": 0,
+      "kagit_dogrulugu": 0.0,
+      "soru_dogrulugu": 0.0,
+      "bos_cift_tespiti": "0/0",
+      "ort_sure_ms": 26.1,
+      "dolu_oran_min": null,
+      "bos_oran_max": null
+    },
+    {
+      "profil": "cok_bulanik",
+      "kagit": 10,
+      "okunamayan": 10,
+      "kose_isareti_bulunan": 0,
+      "kagit_dogrulugu": 0.0,
+      "soru_dogrulugu": 0.0,
+      "bos_cift_tespiti": "0/0",
+      "ort_sure_ms": 26.4,
+      "dolu_oran_min": null,
+      "bos_oran_max": null
+    }
+  ]
+}

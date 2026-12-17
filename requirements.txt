@@ -1,0 +1,9 @@
+opencv-python>=4.8
+numpy>=1.26
+matplotlib>=3.8
+pillow>=10.0
+streamlit>=1.30
+# Notebook'u yeniden çalıştırmak için:
+nbformat>=5.9
+nbclient>=0.9
+ipykernel>=6.0
