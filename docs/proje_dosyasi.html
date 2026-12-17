@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Optik Cevap Kâğıdı Okuyucu – Proje Dosyası</title>
+<style>
+  @page { size: A4; margin: 2.2cm 2.2cm 2.2cm 2.5cm; }
+  body { font-family: "Times New Roman", Times, serif; font-size: 12pt; line-height: 1.5; color: #000; text-align: justify; }
+  h1 { font-size: 14pt; margin: 10pt 0 4pt; }
+  h1:first-of-type { margin-top: 0; }
+  p { margin: 0 0 6pt; }
+  table { border-collapse: collapse; width: 100%; margin: 4pt 0 8pt; font-size: 12pt; line-height: 1.25; text-align: left; }
+  th, td { border: 1px solid #000; padding: 2pt 4pt; vertical-align: top; }
+  th { background: #e6e6e6; }
+  .sekil { text-align: center; margin: 4pt 0 6pt; }
+  .sekil-alt { text-align: center; font-style: italic; margin: 0 0 6pt; }
+  ul { margin: 0 0 6pt 0; padding-left: 18pt; }
+  li { margin: 0; }
+  .sayfa { page-break-before: always; }
+  .kapak { height: 24.5cm; display: flex; flex-direction: column; justify-content: center; text-align: center; line-height: 1.5; }
+  .kapak .ust { font-size: 14pt; }
+  .kapak .baslik { font-size: 22pt; font-weight: bold; margin: 40pt 0 10pt; }
+  .kapak .alt { font-size: 14pt; margin-bottom: 60pt; }
+  .kapak table { width: auto; margin: 0 auto; border: none; font-size: 13pt; line-height: 1.6; }
+  .kapak td { border: none; padding: 2pt 8pt; text-align: left; }
+  svg text { font-family: "Times New Roman", Times, serif; }
+  .blok { page-break-inside: avoid; }
+</style>
+</head>
+<body>
+
+<!-- KAPAK (sayfa sınırına dahil değil) -->
+<div class="kapak">
+  <div class="ust">Meslek Yüksekokulu · Yapay Zekâ Operatörlüğü Programı</div>
+  <div class="ust">Görüntü İşleme Teknikleri – Dönem Projesi</div>
+  <div class="baslik">OPTİK CEVAP KÂĞIDI OKUYUCU</div>
+  <div class="alt">Proje Dosyası</div>
+  <table>
+    <tr><td><b>Öğrenci</b></td><td>Ahmet Bilgin</td></tr>
+    <tr><td><b>Numara</b></td><td>255815051</td></tr>
+    <tr><td><b>Ders</b></td><td>Görüntü İşleme Teknikleri</td></tr>
+    <tr><td><b>Proje konusu</b></td><td>3. Optik Cevap Kâğıdı Okuyucu (bireysel)</td></tr>
+    <tr><td><b>GitHub</b></td><td>https://github.com/bilgin14531923/optik-okuyucu</td></tr>
+  </table>
+</div>
+
+<div class="sayfa"></div>
+
+<h1>1. Giriş ve Proje Özeti</h1>
+<p>Bu proje, ders konuları arasındaki <b>3. Optik Cevap Kâğıdı Okuyucu</b> konusunu temel alır. Amaç,
+kendi tasarladığımız köşe işaretli optik formun telefonla ya da webcam ile çekilmiş fotoğrafını okuyup
+işaretlenen şıkları bulmak, cevap anahtarıyla karşılaştırarak puanlamak ve sonuçları CSV dosyasına
+yazmaktır. Böylece öğretmen, kâğıtları tek tek elle okumak yerine fotoğraflarını yükleyerek bütün sınıfın
+sonucunu saniyeler içinde alabilir. Uygulamada yalnızca klasik görüntü işleme yöntemleri kullanılmıştır;
+derin öğrenme ve hazır eğitilmiş model kullanılmamıştır. Form 20 soru ve A–E arası 5 şıktan oluşur;
+dört köşesindeki siyah kare işaretler, eğik çekilmiş fotoğrafın düzleştirilmesi için kullanılır.</p>
+
+<h1>2. Kullanılan Teknolojiler</h1>
+<table>
+  <tr><th>Teknoloji</th><th>Sürüm</th><th>Kullanım amacı</th></tr>
+  <tr><td>Python</td><td>3.14.3</td><td>Programlama dili</td></tr>
+  <tr><td>OpenCV (opencv-python)</td><td>5.1.0</td><td>Bütün görüntü işleme adımları</td></tr>
+  <tr><td>NumPy</td><td>2.5.5</td><td>Görüntü dizileri, doluluk oranı hesapları</td></tr>
+  <tr><td>Streamlit</td><td>1.68.0</td><td>Web tabanlı kullanıcı arayüzü</td></tr>
+  <tr><td>Matplotlib / Pillow</td><td>3.11.2 / 13.0.0</td><td>Grafikler, boş formun PDF çıktısı, demo GIF</td></tr>
+  <tr><td>Jupyter (nbformat, nbclient)</td><td>–</td><td>Yöntemleri adım adım gösteren notebook</td></tr>
+</table>
+<p><b>Donanım:</b> Normal bir dizüstü bilgisayar (yalnız CPU, GPU gerekmez), fotoğraf için telefon kamerası
+veya webcam. Bir kâğıdın okunması ortalama 46 ms sürer.</p>
+
+<h1>3. Sistem Mimarisi</h1>
+<p>Proje üç katmandan oluşur: kullanıcının fotoğrafı verdiği <b>arayüz katmanı</b>, bütün görüntü işleme
+kodunu içeren <b>işleme katmanı</b> (<i>optik/</i> klasörü) ve sonuçların yazıldığı <b>çıktı</b> kısmı.
+Arayüz yalnız işleme katmanındaki sınıfları çağırır; böylece aynı okuyucu hem arayüzde, hem komut
+satırındaki toplu okuma betiğinde, hem de notebook'ta kullanılır.</p>
+
+<div><div class="sekil">
+<svg width="560" height="271" viewBox="0 0 620 300" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="ok" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#000"/></marker></defs>
+  <g font-size="12">
+  <!-- Girdi -->
+  <rect x="5" y="5" width="610" height="52" fill="none" stroke="#666" stroke-dasharray="5,3" rx="6"/>
+  <text x="12" y="20" font-weight="bold">Girdi</text>
+  <rect x="80" y="16" width="140" height="32" rx="6" fill="#eef2f7" stroke="#000"/><text x="150" y="36" text-anchor="middle">Fotoğraf dosyası</text>
+  <rect x="240" y="16" width="140" height="32" rx="6" fill="#eef2f7" stroke="#000"/><text x="310" y="36" text-anchor="middle">Kamera (webcam/telefon)</text>
+  <rect x="400" y="16" width="160" height="32" rx="6" fill="#eef2f7" stroke="#000"/><text x="480" y="36" text-anchor="middle">Kâğıt klasörü (toplu)</text>
+  <!-- Arayüz -->
+  <rect x="5" y="75" width="610" height="56" fill="none" stroke="#666" stroke-dasharray="5,3" rx="6"/>
+  <text x="12" y="90" font-weight="bold">Arayüz katmanı</text>
+  <rect x="110" y="86" width="260" height="38" rx="6" fill="#eef2f7" stroke="#000"/>
+  <text x="240" y="101" text-anchor="middle" font-weight="bold">arayuz.py</text><text x="240" y="117" text-anchor="middle" font-size="11">Streamlit: form, anahtar, tek kâğıt, toplu okuma</text>
+  <rect x="400" y="86" width="190" height="38" rx="6" fill="#eef2f7" stroke="#000"/>
+  <text x="495" y="101" text-anchor="middle" font-weight="bold">toplu_oku.py</text><text x="495" y="117" text-anchor="middle" font-size="11">komut satırından klasör okur</text>
+  <line x1="150" y1="48" x2="200" y2="84" stroke="#000" marker-end="url(#ok)"/>
+  <line x1="310" y1="48" x2="270" y2="84" stroke="#000" marker-end="url(#ok)"/>
+  <line x1="480" y1="48" x2="490" y2="84" stroke="#000" marker-end="url(#ok)"/>
+  <!-- İşleme -->
+  <rect x="5" y="150" width="610" height="70" fill="none" stroke="#666" stroke-dasharray="5,3" rx="6"/>
+  <text x="12" y="165" font-weight="bold">İşleme katmanı (optik/)</text>
+  <rect x="20" y="172" width="170" height="42" rx="6" fill="#fff6dc" stroke="#000"/>
+  <text x="105" y="189" text-anchor="middle" font-weight="bold">form.py</text><text x="105" y="205" text-anchor="middle" font-size="11">FormTasarimi, boş form çizimi</text>
+  <rect x="215" y="172" width="200" height="42" rx="6" fill="#fff6dc" stroke="#000"/>
+  <text x="315" y="189" text-anchor="middle" font-weight="bold">okuyucu.py</text><text x="315" y="205" text-anchor="middle" font-size="11">OptikOkuyucu: köşe, perspektif, eşik, baloncuk</text>
+  <rect x="440" y="172" width="165" height="42" rx="6" fill="#fff6dc" stroke="#000"/>
+  <text x="522" y="189" text-anchor="middle" font-weight="bold">puanlama.py</text><text x="522" y="205" text-anchor="middle" font-size="11">CevapAnahtari, Puanlayici, CSV</text>
+  <line x1="215" y1="193" x2="192" y2="193" stroke="#000" marker-end="url(#ok)"/>
+  <line x1="415" y1="193" x2="438" y2="193" stroke="#000" marker-end="url(#ok)"/>
+  <text x="427" y="186" text-anchor="middle" font-size="10">sonuç</text>
+  <line x1="240" y1="124" x2="300" y2="170" stroke="#000" marker-end="url(#ok)"/>
+  <line x1="200" y1="124" x2="120" y2="170" stroke="#000" marker-end="url(#ok)"/>
+  <line x1="495" y1="124" x2="510" y2="170" stroke="#000" marker-end="url(#ok)"/>
+  <line x1="470" y1="124" x2="360" y2="170" stroke="#000" marker-end="url(#ok)"/>
+  <!-- Çıktı -->
+  <rect x="5" y="240" width="400" height="55" fill="none" stroke="#666" stroke-dasharray="5,3" rx="6"/>
+  <text x="12" y="255" font-weight="bold">Çıktı</text>
+  <rect x="20" y="260" width="120" height="28" rx="6" fill="#eef2f7" stroke="#000"/><text x="80" y="279" text-anchor="middle">Boş form PDF/PNG</text>
+  <rect x="150" y="260" width="120" height="28" rx="6" fill="#eef2f7" stroke="#000"/><text x="210" y="279" text-anchor="middle">İşaretli sonuç resmi</text>
+  <rect x="280" y="260" width="115" height="28" rx="6" fill="#eef2f7" stroke="#000"/><text x="337" y="279" text-anchor="middle">Sonuçlar CSV</text>
+  <line x1="105" y1="214" x2="85" y2="258" stroke="#000" marker-end="url(#ok)"/>
+  <line x1="315" y1="214" x2="220" y2="258" stroke="#000" marker-end="url(#ok)"/>
+  <line x1="522" y1="214" x2="350" y2="258" stroke="#000" marker-end="url(#ok)"/>
+  <!-- Destek -->
+  <rect x="420" y="240" width="195" height="55" fill="none" stroke="#666" stroke-dasharray="5,3" rx="6"/>
+  <text x="427" y="255" font-weight="bold">Destek</text>
+  <text x="427" y="271" font-size="11">ornek_uret.py · degerlendir.py</text>
+  <text x="427" y="287" font-size="11">notebook · tests/</text>
+  </g>
+</svg>
+</div>
+<p class="sekil-alt">Şekil 1. Mimari şeması</p>
+</div>
+
+<p>Modüllerin görevleri şemada yazılıdır: <i>okuyucu.py</i> bütün görüntü işleme adımlarını içerir ve her adımın ara görüntüsünü saklar; <i>puanlama.py</i> cevap anahtarıyla karşılaştırıp CSV yazar; <i>form.py</i> basılabilir formu üretir; <i>ornek_uret.py</i> ve <i>degerlendir.py</i> sınama için örnek kâğıt üretip doğruluğu ölçer.</p>
+
+<h1>4. Akış Diyagramı</h1>
+<div><div class="sekil">
+<svg width="470" height="482" viewBox="0 0 600 615" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="ok2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#000"/></marker></defs>
+  <g font-size="12" stroke="#000">
+  <!-- Başla -->
+  <ellipse cx="200" cy="18" rx="45" ry="14" fill="#eef2f7"/><text x="200" y="22" text-anchor="middle" stroke="none">Başla</text>
+  <line x1="200" y1="32" x2="200" y2="44" marker-end="url(#ok2)"/>
+  <!-- Girdi -->
+  <polygon points="120,46 300,46 280,76 100,76" fill="#eef2f7"/><text x="200" y="65" text-anchor="middle" stroke="none">Fotoğraf al (dosya / kamera)</text>
+  <line x1="200" y1="76" x2="200" y2="88" marker-end="url(#ok2)"/>
+  <rect x="110" y="90" width="180" height="28" fill="#fff"/><text x="200" y="108" text-anchor="middle" stroke="none">Gri tonlama + Gauss (5×5)</text>
+  <line x1="200" y1="118" x2="200" y2="130" marker-end="url(#ok2)"/>
+  <rect x="95" y="132" width="210" height="28" fill="#fff"/><text x="200" y="150" text-anchor="middle" stroke="none">Eşik + kontur: köşe karelerini ara</text>
+  <line x1="200" y1="160" x2="200" y2="170" marker-end="url(#ok2)"/>
+  <!-- Karar 1 -->
+  <polygon points="200,172 270,200 200,228 130,200" fill="#fff6dc"/><text x="200" y="197" text-anchor="middle" stroke="none">4 köşe</text><text x="200" y="211" text-anchor="middle" stroke="none">işareti var mı?</text>
+  <line x1="270" y1="200" x2="318" y2="200" marker-end="url(#ok2)"/><text x="292" y="194" stroke="none" font-size="11">Hayır</text>
+  <!-- Karar 2 -->
+  <polygon points="390,172 460,200 390,228 320,200" fill="#fff6dc"/><text x="390" y="197" text-anchor="middle" stroke="none">Kâğıt kenarı</text><text x="390" y="211" text-anchor="middle" stroke="none">(dörtgen) var mı?</text>
+  <line x1="460" y1="200" x2="520" y2="200"/><line x1="520" y1="200" x2="520" y2="238" marker-end="url(#ok2)"/><text x="470" y="194" stroke="none" font-size="11">Hayır</text>
+  <polygon points="470,240 590,240 575,270 455,270" fill="#fde2e1"/><text x="522" y="259" text-anchor="middle" stroke="none">"Okunamadı"</text>
+  <line x1="522" y1="270" x2="522" y2="290" marker-end="url(#ok2)"/>
+  <ellipse cx="522" cy="306" rx="40" ry="14" fill="#eef2f7"/><text x="522" y="310" text-anchor="middle" stroke="none">Bitir</text>
+  <line x1="390" y1="228" x2="390" y2="252"/><line x1="390" y1="252" x2="205" y2="252" marker-end="url(#ok2)"/><text x="396" y="244" stroke="none" font-size="11">Evet</text>
+  <line x1="200" y1="228" x2="200" y2="242" marker-end="url(#ok2)"/><text x="176" y="240" stroke="none" font-size="11">Evet</text>
+  <!-- İşlemler -->
+  <rect x="85" y="244" width="230" height="28" fill="#fff" transform="translate(0,12)"/><text x="200" y="274" text-anchor="middle" stroke="none">Perspektif dönüşüm (kâğıdı düzleştir)</text>
+  <line x1="200" y1="284" x2="200" y2="296" marker-end="url(#ok2)"/>
+  <rect x="80" y="298" width="240" height="28" fill="#fff"/><text x="200" y="316" text-anchor="middle" stroke="none">Uyarlamalı eşik + morfolojik açma</text>
+  <line x1="200" y1="326" x2="200" y2="338" marker-end="url(#ok2)"/>
+  <rect x="65" y="340" width="270" height="28" fill="#fff"/><text x="200" y="358" text-anchor="middle" stroke="none">Baloncuk konturları (alan, en-boy, dairesellik)</text>
+  <line x1="200" y1="368" x2="200" y2="380" marker-end="url(#ok2)"/>
+  <rect x="75" y="382" width="250" height="28" fill="#fff"/><text x="200" y="400" text-anchor="middle" stroke="none">Her baloncukta doluluk oranını hesapla</text>
+  <line x1="200" y1="410" x2="200" y2="420" marker-end="url(#ok2)"/>
+  <!-- Karar 3 -->
+  <polygon points="200,422 275,448 200,474 125,448" fill="#fff6dc"/><text x="200" y="445" text-anchor="middle" stroke="none">En yüksek oran</text><text x="200" y="459" text-anchor="middle" stroke="none">&lt; 0,45 mi?</text>
+  <line x1="275" y1="448" x2="335" y2="448" marker-end="url(#ok2)"/><text x="290" y="442" stroke="none" font-size="11">Evet</text>
+  <rect x="337" y="434" width="110" height="28" fill="#ffe8cc"/><text x="392" y="452" text-anchor="middle" stroke="none">BOŞ + uyarı</text>
+  <line x1="200" y1="474" x2="200" y2="484" marker-end="url(#ok2)"/><text x="206" y="482" stroke="none" font-size="11">Hayır</text>
+  <!-- Karar 4 -->
+  <polygon points="200,486 275,510 200,534 125,510" fill="#fff6dc"/><text x="200" y="507" text-anchor="middle" stroke="none">İkinci oran de</text><text x="200" y="521" text-anchor="middle" stroke="none">≥ 0,45 mi?</text>
+  <line x1="275" y1="510" x2="335" y2="510" marker-end="url(#ok2)"/><text x="290" y="504" stroke="none" font-size="11">Evet</text>
+  <rect x="337" y="496" width="110" height="28" fill="#ffe8cc"/><text x="392" y="514" text-anchor="middle" stroke="none">ÇİFT + uyarı</text>
+  <line x1="125" y1="510" x2="20" y2="510"/><text x="30" y="504" stroke="none" font-size="11">Hayır: en yüksek şık</text>
+  <line x1="20" y1="510" x2="20" y2="556"/><line x1="20" y1="556" x2="68" y2="556" marker-end="url(#ok2)"/>
+  <line x1="447" y1="448" x2="470" y2="448"/><line x1="447" y1="510" x2="470" y2="510"/><line x1="470" y1="448" x2="470" y2="556"/><line x1="470" y1="556" x2="333" y2="556" marker-end="url(#ok2)"/>
+  <rect x="70" y="542" width="260" height="28" fill="#fff"/><text x="200" y="560" text-anchor="middle" stroke="none">Anahtarla karşılaştır, puanı hesapla</text>
+  <line x1="200" y1="570" x2="200" y2="580" marker-end="url(#ok2)"/>
+  <polygon points="95,582 325,582 305,610 75,610" fill="#eef2f7"/>
+  <text x="200" y="600" text-anchor="middle" stroke="none">Sonucu göster + CSV'ye yaz</text>
+  <line x1="325" y1="596" x2="365" y2="596" marker-end="url(#ok2)"/>
+  <ellipse cx="408" cy="596" rx="40" ry="14" fill="#eef2f7"/><text x="408" y="600" text-anchor="middle" stroke="none">Bitir</text>
+  </g>
+</svg>
+</div>
+<p class="sekil-alt">Şekil 2. Akış diyagramı (oval: başla/bitir, dikdörtgen: işlem, eşkenar dörtgen: karar, paralelkenar: girdi/çıktı)</p>
+</div>
+<p>Köşe kareleri bulunamazsa kâğıdın kendi kenarı yedek olarak kullanılır; her soru, beş baloncuğunun doluluk oranına göre boş, çift ya da tek şıklı olarak çözülür.</p>
+
+<h1>5. Görüntü İşleme Yöntemleri</h1>
+<table>
+  <colgroup><col style="width:15%"><col style="width:25%"><col style="width:22%"><col style="width:38%"></colgroup>
+  <tr><th>Yöntem</th><th>OpenCV fonksiyonu</th><th>Parametre</th><th>Neden kullanıldı?</th></tr>
+  <tr><td>Gri ton + Gauss</td><td>cv2.cvtColor, cv2.GaussianBlur</td><td>BGR2GRAY; 5×5 çekirdek</td><td>Eşik tek kanalla çalışır; bulanıklık gürültüden doğan sahte konturları azaltır</td></tr>
+  <tr><td>Köşe kareleri için eşik</td><td>cv2.adaptiveThreshold (yedek: Otsu)</td><td>MEAN_C, blok = kısa kenar/8, C = 15</td><td>Gölgede tek eşik çalışmaz; her bölge kendi ortalamasına göre eşiklenir</td></tr>
+  <tr><td>Köşe karesi seçimi</td><td>cv2.findContours, cv2.approxPolyDP, cv2.minAreaRect</td><td>4 köşeli, dışbükey, kenar oranı ≤ 1,4, içi koyu</td><td>Formdaki 4 kareyi metin ve baloncuklardan ayırmak</td></tr>
+  <tr><td>Kâğıt kenarı (yedek)</td><td>cv2.Canny, cv2.dilate</td><td>Eşikler 50 / 150; alan &gt; görüntünün %20'si</td><td>Köşe karesi görünmezse kâğıdın kendisini bulmak</td></tr>
+  <tr><td>Perspektif dönüşüm</td><td>cv2.getPerspectiveTransform, cv2.warpPerspective</td><td>4 nokta → 1240×1754 px</td><td>Eğik kâğıdı düzleştirip baloncukları bilinen yerlerine oturtmak</td></tr>
+  <tr><td>Baloncuk eşiği</td><td>cv2.adaptiveThreshold</td><td>GAUSSIAN_C, blok 51, C = 12, ters ikili</td><td>Blok baloncuk çapından (32 px) büyük; dolu baloncuğun içi de koyu kalır</td></tr>
+  <tr><td>Morfolojik açma</td><td>cv2.morphologyEx</td><td>MORPH_OPEN, 2×2</td><td>Tek piksellik gürültüyü silmek (aşındırma + genişletme)</td></tr>
+  <tr><td>Baloncuk bulma</td><td>cv2.findContours (RETR_TREE), cv2.boundingRect, cv2.arcLength</td><td>Alan: beklenenin 0,5–1,8 katı; en-boy 0,75–1,33; dairesellik ≥ 0,65</td><td>Yalnız daireleri almak; RETR_TREE ile halkanın iç deliği ayrıca sayılmaz</td></tr>
+  <tr><td>Doluluk oranı</td><td>cv2.circle (maske), cv2.countNonZero</td><td>Eşik 0,45</td><td>Baloncuğun içindeki koyu piksellerin oranı işaretli şıkkı gösterir</td></tr>
+</table>
+<p><b>Eşiğin seçimi:</b> Sınama verisinde dolu baloncukların en düşük oranı 0,54, boş baloncukların en yüksek
+oranı 0,006 çıktı. 0,45 eşiği bu iki grubun arasında, dolu tarafa güvenli bir pay bırakacak şekilde
+seçildi (notebook'ta histogramla gösterilmiştir).</p>
+
+<h1>6. Ekstra Özellikler</h1>
+<ul>
+  <li><b>Boş ve çift işaret uyarısı:</b> Boş bırakılan ya da iki şık işaretlenen sorular ayrı sayılır ve uyarı verilir (konu dokümanındaki grup eki).</li>
+  <li><b>Toplu okuma:</b> Bütün sınıfın kâğıtları birlikte okunur, sonuç tek CSV olarak indirilir (grup eki).</li>
+  <li><b>Kâğıt kenarı yedeği:</b> Köşe karesi kapanırsa kâğıdın kenarıyla okunur.</li>
+  <li><b>Kamera ile çekim:</b> Arayüzden doğrudan webcam ile fotoğraf çekilip okunabilir.</li>
+  <li><b>Yardımcı araçlar:</b> Programdan basılabilir form (PDF/PNG) üretimi; eğik, karanlık, gölgeli örnek kâğıt üretip doğruluğu ölçen sınama aracı; doğru şıkları yeşil, yanlışları kırmızı, boş/çiftleri turuncu gösteren renkli sonuç.</li>
+</ul>
+
+<h1>7. Sonuçlar ve Sorunlar</h1>
+<div class="sekil blok"><img src="gorseller/adim_adim.png" style="width:100%"></div>
+<p class="sekil-alt">Şekil 3. Ara sonuçlar: fotoğraf → gri → köşeler → düzeltilmiş → eşik → baloncuklar → sonuç</p>
+<table class="blok">
+  <tr><th>Durum</th><th>Kâğıt</th><th>Soru doğruluğu</th><th>Not</th></tr>
+  <tr><td>Kolay, eğik, karanlık, gölgeli, bulanık</td><td>100</td><td>%100 (2000/2000)</td><td>Boş/çift: 202/202 doğru; ≈ 46 ms/kâğıt</td></tr>
+  <tr><td>Köşe karesi kapalı</td><td>10</td><td>%100</td><td>Kâğıt kenarı yedeği kurtardı</td></tr>
+  <tr><td>Aşırı eğim (±35°)</td><td>10</td><td>%36</td><td>Izgara kayıyor</td></tr>
+  <tr><td>Çok hafif kurşun kalem</td><td>10</td><td>%6,5</td><td>Doluluk 0,45'in altında, boş okunuyor</td></tr>
+  <tr><td>Aşırı karanlık / çok bulanık</td><td>20</td><td>%0</td><td>Köşe kareleri ayırt edilemiyor</td></tr>
+</table>
+<p><b>İyi çalışan durumlar:</b> Normal ışık, telefonun kâğıdın üstünden çekilmesi, koyu kalemle tam
+doldurulmuş baloncuklar ve hafif eğim/gölge. <b>Kötü çalışan durumlar:</b> Çok hafif kurşun kalem, çok
+karanlık ya da çok bulanık fotoğraf ve aşırı açılı çekim. <b>Karşılaşılan sorunlar:</b> (1) Boş halkanın iç
+deliği ikinci bir baloncuk gibi sayılıyordu; kontur hiyerarşisi (RETR_TREE) ile çözüldü. (2) Küçük blok
+boyutlu eşikte dolu baloncuğun ortası açık kalıyordu; blok baloncuk çapından büyük seçilerek çözüldü.
+(3) Köşe karesi bazen bulunamıyordu; Canny ile kâğıt kenarı yedeği eklendi. Geliştirme olarak hafif kalem
+için kâğıda göre uyarlanan eşik, karanlık fotoğraf için CLAHE ve öğrenci numarası alanı eklenebilir.</p>
+
+<h1>8. GitHub Adresi</h1>
+<p>https://github.com/bilgin14531923/optik-okuyucu — README, demo GIF, Streamlit arayüzü, Jupyter
+notebook, örnek görüntüler ve UML diyagramları bu depodadır.</p>
+
+</body>
+</html>
