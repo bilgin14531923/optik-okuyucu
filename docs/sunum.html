@@ -1,0 +1,200 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>Optik Okuyucu – Sunum</title><style>
+@page { size: 1280px 720px; margin: 0; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; color: #1b2a3a; }
+.s { width: 1280px; height: 720px; padding: 48px 64px; position: relative; page-break-after: always; overflow: hidden; background: #fff; }
+.s h2 { font-size: 38px; margin: 0 0 22px; color: #0b3d6b; }
+.s h2::after { content: ""; display: block; width: 80px; height: 5px; background: #e08a00; margin-top: 10px; border-radius: 3px; }
+.s p, .s li { font-size: 25px; line-height: 1.45; }
+.s ul { margin: 0; padding-left: 28px; }
+.s li { margin-bottom: 8px; }
+.alt { position: absolute; bottom: 18px; left: 64px; right: 64px; font-size: 14px; color: #8a97a6; display: flex; justify-content: space-between; }
+.kapak { background: #0b3d6b; color: #fff; display: flex; flex-direction: column; justify-content: center; }
+.kapak h1 { font-size: 62px; margin: 0 0 14px; }
+.kapak .k1 { font-size: 26px; opacity: .85; }
+.kapak .k2 { font-size: 24px; margin-top: 50px; line-height: 1.6; }
+.iki { display: flex; gap: 36px; align-items: flex-start; }
+.iki > div { flex: 1; }
+img { max-width: 100%; }
+table { border-collapse: collapse; width: 100%; font-size: 22px; }
+th, td { border-bottom: 1px solid #d5dbe3; padding: 6px 10px; text-align: left; }
+th { background: #eef2f7; }
+.yesil { color: #17733a; font-weight: 700; }
+.kirmizi { color: #b3261e; font-weight: 700; }
+.buyuk { font-size: 64px; font-weight: 800; color: #17733a; line-height: 1; }
+.kutu { background: #f4f7fb; border-left: 6px solid #0b3d6b; padding: 16px 22px; border-radius: 6px; font-size: 23px; }
+.demo { background: #e08a00; color: #fff; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; }
+.demo h1 { font-size: 80px; margin: 0; }
+.demo p { font-size: 28px; }
+svg text { font-family: "Segoe UI", Arial, sans-serif; }
+</style></head><body><div class="s kapak">
+  <div class="k1">Görüntü İşleme Teknikleri – Dönem Projesi</div>
+  <h1>Optik Cevap Kâğıdı Okuyucu</h1>
+  <div class="k1">Telefon fotoğrafından optik form okuma ve puanlama · Python + OpenCV</div>
+  <div class="k2">Ahmet Bilgin · 255815051<br>github.com/bilgin14531923/optik-okuyucu</div>
+</div><div class="s"><h2>Problem ve amaç</h2>
+  <div class="iki"><div><ul>
+    <li>Kâğıt sınavları elle okumak <b>uzun sürer ve hataya açıktır</b></li>
+    <li>Uygulama, formun <b>telefon fotoğrafından</b> işaretli şıkları bulur</li>
+    <li>Cevap anahtarıyla karşılaştırır, <b>puanlar</b>, sonuçları <b>CSV</b>'ye yazar</li>
+    <li>Bütün sınıf <b>toplu</b> okunabilir</li>
+    <li>Yalnız klasik görüntü işleme: <b>derin öğrenme yok</b>, CPU'da kâğıt başına ≈ 0,05 sn</li>
+  </ul></div>
+  <div style="flex:.55"><img src="gorseller/gercek_yan_cekim_foto.jpg" style="border-radius:8px;box-shadow:0 4px 16px #0003"></div></div>
+  <div class="alt"><span>Optik Cevap Kâğıdı Okuyucu · Ahmet Bilgin</span><span>2</span></div></div><div class="s"><h2>Akış diyagramı</h2>
+  <div class="iki"><div style="flex:1.1;height:530px"><svg width="100%" height="100%" viewBox="0 0 600 615" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="ok2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#000"/></marker></defs>
+  <g font-size="12" stroke="#000">
+  <!-- Başla -->
+  <ellipse cx="200" cy="18" rx="45" ry="14" fill="#eef2f7"/><text x="200" y="22" text-anchor="middle" stroke="none">Başla</text>
+  <line x1="200" y1="32" x2="200" y2="44" marker-end="url(#ok2)"/>
+  <!-- Girdi -->
+  <polygon points="120,46 300,46 280,76 100,76" fill="#eef2f7"/><text x="200" y="65" text-anchor="middle" stroke="none">Fotoğraf al (dosya / kamera)</text>
+  <line x1="200" y1="76" x2="200" y2="88" marker-end="url(#ok2)"/>
+  <rect x="110" y="90" width="180" height="28" fill="#fff"/><text x="200" y="108" text-anchor="middle" stroke="none">Gri tonlama + Gauss (5×5)</text>
+  <line x1="200" y1="118" x2="200" y2="130" marker-end="url(#ok2)"/>
+  <rect x="95" y="132" width="210" height="28" fill="#fff"/><text x="200" y="150" text-anchor="middle" stroke="none">Eşik + kontur: köşe karelerini ara</text>
+  <line x1="200" y1="160" x2="200" y2="170" marker-end="url(#ok2)"/>
+  <!-- Karar 1 -->
+  <polygon points="200,172 270,200 200,228 130,200" fill="#fff6dc"/><text x="200" y="197" text-anchor="middle" stroke="none">4 köşe</text><text x="200" y="211" text-anchor="middle" stroke="none">işareti var mı?</text>
+  <line x1="270" y1="200" x2="318" y2="200" marker-end="url(#ok2)"/><text x="292" y="194" stroke="none" font-size="11">Hayır</text>
+  <!-- Karar 2 -->
+  <polygon points="390,172 460,200 390,228 320,200" fill="#fff6dc"/><text x="390" y="197" text-anchor="middle" stroke="none">Kâğıt kenarı</text><text x="390" y="211" text-anchor="middle" stroke="none">(dörtgen) var mı?</text>
+  <line x1="460" y1="200" x2="520" y2="200"/><line x1="520" y1="200" x2="520" y2="238" marker-end="url(#ok2)"/><text x="470" y="194" stroke="none" font-size="11">Hayır</text>
+  <polygon points="470,240 590,240 575,270 455,270" fill="#fde2e1"/><text x="522" y="259" text-anchor="middle" stroke="none">"Okunamadı"</text>
+  <line x1="522" y1="270" x2="522" y2="290" marker-end="url(#ok2)"/>
+  <ellipse cx="522" cy="306" rx="40" ry="14" fill="#eef2f7"/><text x="522" y="310" text-anchor="middle" stroke="none">Bitir</text>
+  <line x1="390" y1="228" x2="390" y2="252"/><line x1="390" y1="252" x2="205" y2="252" marker-end="url(#ok2)"/><text x="396" y="244" stroke="none" font-size="11">Evet</text>
+  <line x1="200" y1="228" x2="200" y2="242" marker-end="url(#ok2)"/><text x="176" y="240" stroke="none" font-size="11">Evet</text>
+  <!-- İşlemler -->
+  <rect x="85" y="244" width="230" height="28" fill="#fff" transform="translate(0,12)"/><text x="200" y="274" text-anchor="middle" stroke="none">Yönü bul + perspektif dönüşüm</text>
+  <line x1="200" y1="284" x2="200" y2="296" marker-end="url(#ok2)"/>
+  <rect x="80" y="298" width="240" height="28" fill="#fff"/><text x="200" y="316" text-anchor="middle" stroke="none">Uyarlamalı eşik + morfolojik açma</text>
+  <line x1="200" y1="326" x2="200" y2="338" marker-end="url(#ok2)"/>
+  <rect x="65" y="340" width="270" height="28" fill="#fff"/><text x="200" y="358" text-anchor="middle" stroke="none">Baloncuk konturları (alan, en-boy, dairesellik)</text>
+  <line x1="200" y1="368" x2="200" y2="380" marker-end="url(#ok2)"/>
+  <rect x="75" y="382" width="250" height="28" fill="#fff"/><text x="200" y="400" text-anchor="middle" stroke="none">Her baloncukta doluluk oranını hesapla</text>
+  <line x1="200" y1="410" x2="200" y2="420" marker-end="url(#ok2)"/>
+  <!-- Karar 3 -->
+  <polygon points="200,422 275,448 200,474 125,448" fill="#fff6dc"/><text x="200" y="445" text-anchor="middle" stroke="none">En yüksek oran</text><text x="200" y="459" text-anchor="middle" stroke="none">&lt; 0,45 mi?</text>
+  <line x1="275" y1="448" x2="335" y2="448" marker-end="url(#ok2)"/><text x="290" y="442" stroke="none" font-size="11">Evet</text>
+  <rect x="337" y="434" width="110" height="28" fill="#ffe8cc"/><text x="392" y="452" text-anchor="middle" stroke="none">BOŞ + uyarı</text>
+  <line x1="200" y1="474" x2="200" y2="484" marker-end="url(#ok2)"/><text x="206" y="482" stroke="none" font-size="11">Hayır</text>
+  <!-- Karar 4 -->
+  <polygon points="200,486 275,510 200,534 125,510" fill="#fff6dc"/><text x="200" y="507" text-anchor="middle" stroke="none">İkinci oran de</text><text x="200" y="521" text-anchor="middle" stroke="none">≥ 0,45 mi?</text>
+  <line x1="275" y1="510" x2="335" y2="510" marker-end="url(#ok2)"/><text x="290" y="504" stroke="none" font-size="11">Evet</text>
+  <rect x="337" y="496" width="110" height="28" fill="#ffe8cc"/><text x="392" y="514" text-anchor="middle" stroke="none">ÇİFT + uyarı</text>
+  <line x1="125" y1="510" x2="20" y2="510"/><text x="30" y="504" stroke="none" font-size="11">Hayır: en yüksek şık</text>
+  <line x1="20" y1="510" x2="20" y2="556"/><line x1="20" y1="556" x2="68" y2="556" marker-end="url(#ok2)"/>
+  <line x1="447" y1="448" x2="470" y2="448"/><line x1="447" y1="510" x2="470" y2="510"/><line x1="470" y1="448" x2="470" y2="556"/><line x1="470" y1="556" x2="333" y2="556" marker-end="url(#ok2)"/>
+  <rect x="70" y="542" width="260" height="28" fill="#fff"/><text x="200" y="560" text-anchor="middle" stroke="none">Anahtarla karşılaştır, puanı hesapla</text>
+  <line x1="200" y1="570" x2="200" y2="580" marker-end="url(#ok2)"/>
+  <polygon points="95,582 325,582 305,610 75,610" fill="#eef2f7"/>
+  <text x="200" y="600" text-anchor="middle" stroke="none">Sonucu göster + CSV'ye yaz</text>
+  <line x1="325" y1="596" x2="365" y2="596" marker-end="url(#ok2)"/>
+  <ellipse cx="408" cy="596" rx="40" ry="14" fill="#eef2f7"/><text x="408" y="600" text-anchor="middle" stroke="none">Bitir</text>
+  </g>
+</svg></div>
+  <div style="flex:.9"><ul style="margin-top:20px">
+    <li>Köşedeki 4 kare → kâğıdın yeri</li>
+    <li>Kare yoksa <b>kâğıt kenarı</b> yedeği</li>
+    <li><b>Yön bulma:</b> yan/ters çekim düzelir</li>
+    <li>Perspektif ile düzleştir</li>
+    <li>Baloncukları konturla bul</li>
+    <li>Doluluk oranı → şık / <b>boş</b> / <b>çift</b></li>
+  </ul></div></div>
+  <div class="alt"><span>Optik Cevap Kâğıdı Okuyucu · Ahmet Bilgin</span><span>3</span></div></div><div class="s"><h2>Adım adım görüntü işleme</h2>
+  <img src="gorseller/adim_adim.png" style="width:86%;display:block;margin:0 auto">
+  <table style="margin-top:12px;font-size:17px">
+    <tr><th>Adım</th><th>OpenCV</th><th>Parametre</th><th>Neden</th></tr>
+    <tr><td>Ön işleme</td><td>cvtColor, GaussianBlur</td><td>5×5</td><td>Gürültüden sahte kontur çıkmasın</td></tr>
+    <tr><td>Köşe kareleri</td><td>adaptiveThreshold, findContours, approxPolyDP</td><td>4 köşe, kenar oranı ≤ 1,4</td><td>Formun 4 köşesini bulmak</td></tr>
+    <tr><td>Düzleştirme</td><td>getPerspectiveTransform, warpPerspective</td><td>4 nokta → 1240×1754</td><td>Eğik fotoğrafı düz yapmak</td></tr>
+    <tr><td>Eşik + morfoloji</td><td>adaptiveThreshold, morphologyEx</td><td>Gauss, blok 51; açma 2×2</td><td>Gölgeye dayanıklı siyah-beyaz</td></tr>
+    <tr><td>Baloncuk + karar</td><td>findContours (RETR_TREE), countNonZero</td><td>dairesellik ≥ 0,65; eşik 0,45</td><td>Dolu şıkkı ayırmak</td></tr>
+  </table>
+  <div class="alt"><span>Optik Cevap Kâğıdı Okuyucu · Ahmet Bilgin</span><span>4</span></div></div><div class="s"><h2>Mimari</h2>
+  <div style="height:430px;margin-top:6px"><svg width="100%" height="100%" viewBox="0 0 620 300" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="ok" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#000"/></marker></defs>
+  <g font-size="12">
+  <!-- Girdi -->
+  <rect x="5" y="5" width="610" height="52" fill="none" stroke="#666" stroke-dasharray="5,3" rx="6"/>
+  <text x="12" y="20" font-weight="bold">Girdi</text>
+  <rect x="80" y="16" width="140" height="32" rx="6" fill="#eef2f7" stroke="#000"/><text x="150" y="36" text-anchor="middle">Fotoğraf dosyası</text>
+  <rect x="240" y="16" width="140" height="32" rx="6" fill="#eef2f7" stroke="#000"/><text x="310" y="36" text-anchor="middle">Kamera (webcam/telefon)</text>
+  <rect x="400" y="16" width="160" height="32" rx="6" fill="#eef2f7" stroke="#000"/><text x="480" y="36" text-anchor="middle">Kâğıt klasörü (toplu)</text>
+  <!-- Arayüz -->
+  <rect x="5" y="75" width="610" height="56" fill="none" stroke="#666" stroke-dasharray="5,3" rx="6"/>
+  <text x="12" y="90" font-weight="bold">Arayüz katmanı</text>
+  <rect x="110" y="86" width="260" height="38" rx="6" fill="#eef2f7" stroke="#000"/>
+  <text x="240" y="101" text-anchor="middle" font-weight="bold">arayuz.py</text><text x="240" y="117" text-anchor="middle" font-size="11">Streamlit: form, anahtar, tek kâğıt, toplu okuma</text>
+  <rect x="400" y="86" width="190" height="38" rx="6" fill="#eef2f7" stroke="#000"/>
+  <text x="495" y="101" text-anchor="middle" font-weight="bold">toplu_oku.py</text><text x="495" y="117" text-anchor="middle" font-size="11">komut satırından klasör okur</text>
+  <line x1="150" y1="48" x2="200" y2="84" stroke="#000" marker-end="url(#ok)"/>
+  <line x1="310" y1="48" x2="270" y2="84" stroke="#000" marker-end="url(#ok)"/>
+  <line x1="480" y1="48" x2="490" y2="84" stroke="#000" marker-end="url(#ok)"/>
+  <!-- İşleme -->
+  <rect x="5" y="150" width="610" height="70" fill="none" stroke="#666" stroke-dasharray="5,3" rx="6"/>
+  <text x="12" y="165" font-weight="bold">İşleme katmanı (optik/)</text>
+  <rect x="20" y="172" width="170" height="42" rx="6" fill="#fff6dc" stroke="#000"/>
+  <text x="105" y="189" text-anchor="middle" font-weight="bold">form.py</text><text x="105" y="205" text-anchor="middle" font-size="11">FormTasarimi, boş form çizimi</text>
+  <rect x="215" y="172" width="200" height="42" rx="6" fill="#fff6dc" stroke="#000"/>
+  <text x="315" y="189" text-anchor="middle" font-weight="bold">okuyucu.py</text><text x="315" y="205" text-anchor="middle" font-size="11">OptikOkuyucu: köşe, perspektif, eşik, baloncuk</text>
+  <rect x="440" y="172" width="165" height="42" rx="6" fill="#fff6dc" stroke="#000"/>
+  <text x="522" y="189" text-anchor="middle" font-weight="bold">puanlama.py</text><text x="522" y="205" text-anchor="middle" font-size="11">CevapAnahtari, Puanlayici, CSV</text>
+  <line x1="215" y1="193" x2="192" y2="193" stroke="#000" marker-end="url(#ok)"/>
+  <line x1="415" y1="193" x2="438" y2="193" stroke="#000" marker-end="url(#ok)"/>
+  <text x="427" y="186" text-anchor="middle" font-size="10">sonuç</text>
+  <line x1="240" y1="124" x2="300" y2="170" stroke="#000" marker-end="url(#ok)"/>
+  <line x1="200" y1="124" x2="120" y2="170" stroke="#000" marker-end="url(#ok)"/>
+  <line x1="495" y1="124" x2="510" y2="170" stroke="#000" marker-end="url(#ok)"/>
+  <line x1="470" y1="124" x2="360" y2="170" stroke="#000" marker-end="url(#ok)"/>
+  <!-- Çıktı -->
+  <rect x="5" y="240" width="400" height="55" fill="none" stroke="#666" stroke-dasharray="5,3" rx="6"/>
+  <text x="12" y="255" font-weight="bold">Çıktı</text>
+  <rect x="20" y="260" width="120" height="28" rx="6" fill="#eef2f7" stroke="#000"/><text x="80" y="279" text-anchor="middle">Boş form PDF/PNG</text>
+  <rect x="150" y="260" width="120" height="28" rx="6" fill="#eef2f7" stroke="#000"/><text x="210" y="279" text-anchor="middle">İşaretli sonuç resmi</text>
+  <rect x="280" y="260" width="115" height="28" rx="6" fill="#eef2f7" stroke="#000"/><text x="337" y="279" text-anchor="middle">Sonuçlar CSV</text>
+  <line x1="105" y1="214" x2="85" y2="258" stroke="#000" marker-end="url(#ok)"/>
+  <line x1="315" y1="214" x2="220" y2="258" stroke="#000" marker-end="url(#ok)"/>
+  <line x1="522" y1="214" x2="350" y2="258" stroke="#000" marker-end="url(#ok)"/>
+  <!-- Destek -->
+  <rect x="420" y="240" width="195" height="55" fill="none" stroke="#666" stroke-dasharray="5,3" rx="6"/>
+  <text x="427" y="255" font-weight="bold">Destek</text>
+  <text x="427" y="271" font-size="11">ornek_uret.py · degerlendir.py</text>
+  <text x="427" y="287" font-size="11">notebook · tests/</text>
+  </g>
+</svg></div>
+  <div class="kutu" style="margin-top:14px">Arayüz yalnız <b>optik/</b> paketindeki sınıfları çağırır; aynı okuyucu arayüzde, toplu okuma betiğinde ve notebook'ta kullanılır.</div>
+  <div class="alt"><span>Optik Cevap Kâğıdı Okuyucu · Ahmet Bilgin</span><span>5</span></div></div><div class="s"><h2>Sonuçlar</h2>
+  <div class="iki">
+   <div><div class="buyuk">100/100</div><p style="margin-top:6px">gerçek telefon fotoğrafında<br>(5 basılı form, cevapları biliniyor)</p>
+        <div class="buyuk" style="margin-top:26px">2000/2000</div><p style="margin-top:6px">eğik, karanlık, gölgeli, bulanık<br>sınama kâğıtlarında</p></div>
+   <div><table>
+     <tr><th>Zor durum</th><th>Doğruluk</th></tr>
+     <tr><td>Köşe karesi kapalı</td><td class="yesil">%100</td></tr>
+     <tr><td>Aşırı eğim (±35°)</td><td class="kirmizi">%36</td></tr>
+     <tr><td>Çok hafif kurşun kalem</td><td class="kirmizi">%6,5</td></tr>
+     <tr><td>Aşırı karanlık / bulanık</td><td class="kirmizi">%0</td></tr>
+   </table>
+   <p style="font-size:20px;margin-top:14px">Boş ve çift işaretlerin <b>hepsi</b> doğru uyarıldı.</p></div>
+  </div>
+  <div class="alt"><span>Optik Cevap Kâğıdı Okuyucu · Ahmet Bilgin</span><span>6</span></div></div><div class="s"><h2>Gerçek fotoğraf: yan çekim ve elle doldurma</h2>
+  <div class="iki" style="gap:20px">
+   <div><img src="gorseller/gercek_yan_cekim_foto.jpg" style="height:470px;object-fit:contain;width:100%"><p style="font-size:18px;text-align:center">Telefonla yan çekilmiş</p></div>
+   <div><img src="gorseller/gercek_yan_cekim_sonuc.jpg" style="height:470px;object-fit:contain;width:100%"><p style="font-size:18px;text-align:center">Yönü bulunmuş, 20/20 doğru</p></div>
+   <div><img src="gorseller/gercek_elle_doldurulmus_sonuc.jpg" style="height:470px;object-fit:contain;width:100%"><p style="font-size:18px;text-align:center">Tükenmez kalem: boş (2) ve çift (6) uyarısı</p></div>
+  </div>
+  <div class="alt"><span>Optik Cevap Kâğıdı Okuyucu · Ahmet Bilgin</span><span>7</span></div></div><div class="s"><h2>Ekstra özellikler ve karşılaşılan sorunlar</h2>
+  <div class="iki"><div><p><b>Ekstra özellikler</b></p><ul style="font-size:22px">
+    <li>Boş / çift işaret uyarısı</li><li>Bütün sınıfı toplu okuma + CSV</li>
+    <li>Kâğıt kenarı yedeği</li><li>Yan / ters çekimde yön bulma</li>
+    <li>Kamera ile çekim, basılabilir form üretici</li><li>Sınama verisi üretici</li></ul></div>
+  <div><p><b>Sorun → çözüm</b></p><ul style="font-size:22px">
+    <li>Boş halkanın iç deliği ikinci baloncuk sayılıyordu → <b>RETR_TREE</b></li>
+    <li>Dolu baloncuğun ortası açık kalıyordu → blok &gt; baloncuk çapı</li>
+    <li>Yan çekilen kâğıt 90° dönük okunuyordu → <b>4 yön denenir</b></li>
+    <li>Köşe karesi kapanınca okunmuyordu → <b>Canny</b> ile kâğıt kenarı</li></ul></div></div>
+  <div class="alt"><span>Optik Cevap Kâğıdı Okuyucu · Ahmet Bilgin</span><span>8</span></div></div><div class="s demo"><h1>Canlı demo</h1>
+  <p>Boş form → cevap anahtarı → fotoğraf yükle → adım adım sonuç → toplu okuma</p>
+  <p style="font-size:24px;margin-top:40px;opacity:.9">github.com/bilgin14531923/optik-okuyucu</p></div></body></html>

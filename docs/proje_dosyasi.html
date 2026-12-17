@@ -231,13 +231,13 @@ seçildi (notebook'ta histogramla gösterilmiştir).</p>
   <tr><td>Çok hafif kurşun kalem</td><td>10</td><td>%6,5</td><td>Doluluk 0,45'in altında, boş okunuyor</td></tr>
   <tr><td>Aşırı karanlık / çok bulanık</td><td>20</td><td>%0</td><td>Köşe kareleri ayırt edilemiyor</td></tr>
 </table>
-<p style="font-size:11pt;line-height:1.3">* Cevapları bilinen 5 kâğıt (100 soru) üzerinden; altıncı kâğıdı öğrenci kendi doldurdu, okuma gözle doğrulandı.</p>
+<p style="font-size:11pt;line-height:1.3">* Cevapları bilinen 5 kâğıt (100 soru); 6. kâğıt elle dolduruldu, gözle doğrulandı.</p>
 <p><b>İyi çalışan durumlar:</b> Normal ışık, telefonun kâğıdın üstünden çekilmesi, koyu kalemle tam
 doldurulmuş baloncuklar ve hafif eğim/gölge. <b>Kötü çalışan durumlar:</b> Çok hafif kurşun kalem, çok
 karanlık ya da çok bulanık fotoğraf ve aşırı açılı çekim. <b>Karşılaşılan sorunlar:</b> (1) Boş halkanın iç
 deliği ikinci bir baloncuk gibi sayılıyordu; kontur hiyerarşisi (RETR_TREE) ile çözüldü. (2) Küçük blok
 boyutlu eşikte dolu baloncuğun ortası açık kalıyordu; blok baloncuk çapından büyük seçilerek çözüldü.
-(3) Köşe karesi bazen bulunamıyordu; Canny ile kâğıt kenarı yedeği eklendi. (4) Gerçek fotoğraflarda kâğıt yan çekilince form 90° dönük okunuyordu; dört köşe karesi birbirinin aynısı olduğundan dört yön denenip baloncukların şablona en çok oturduğu yön seçildi, böylece yan ve ters çekimler de doğru okundu. Geliştirme olarak hafif kalem
+(3) Köşe karesi bazen bulunamıyordu; Canny ile kâğıt kenarı yedeği eklendi. (4) Yan çekilen gerçek fotoğraf 90° dönük okunuyordu; dört yön denenip baloncukların şablona en çok oturduğu yön seçildi. Geliştirme olarak hafif kalem
 için kâğıda göre uyarlanan eşik, karanlık fotoğraf için CLAHE ve öğrenci numarası alanı eklenebilir.</p>
 
 <h1>8. GitHub Adresi</h1>
