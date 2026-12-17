@@ -292,6 +292,29 @@ class OptikOkuyucu:
                 cevaplar.append(harfler[sira[0]])
         return cevaplar, uyarilar
 
+    # ------------------------------------------------------------------ yön
+    def yon_puani(self, ikili: np.ndarray) -> int:
+        """Bulunan baloncuk konturlarından kaçının şablondaki bir baloncuk yerine oturduğunu sayar."""
+        sablon = self.tasarim.tum_merkezler(self.olcek).reshape(-1, 2)
+        _, konturlar, _ = self.baloncuklari_bul(ikili)
+        puan = 0
+        for k in konturlar:
+            x, y, w, h = cv2.boundingRect(k)
+            if np.min(np.linalg.norm(sablon - np.array([x + w / 2, y + h / 2]), axis=1)) < 0.5 * self.yaricap:
+                puan += 1
+        return puan
+
+    def yonu_bul(self, goruntu: np.ndarray, noktalar: np.ndarray, yontem: str) -> np.ndarray:
+        """Köşe sırasını 0/90/180/270 derece kaydırarak en iyi oturan yönü seçer."""
+        en_iyi, en_iyi_puan = noktalar, -1
+        for kaydir in range(4):
+            aday = np.roll(noktalar, -kaydir, axis=0)
+            duz_gri = self.on_isle(self.perspektif_duzelt(goruntu, aday, yontem))
+            puan = self.yon_puani(self.esikle(duz_gri))
+            if puan > en_iyi_puan:
+                en_iyi, en_iyi_puan = aday, puan
+        return en_iyi
+
     # ------------------------------------------------------------------ hepsi
     def oku(self, goruntu: np.ndarray, ara_goruntu_sakla: bool = True) -> OkumaSonucu:
         """Fotoğraftan cevapları okur (tüm adımları sırayla çalıştırır)."""
@@ -310,6 +333,10 @@ class OptikOkuyucu:
             return OkumaSonucu(False, hata="Köşe işaretleri ve kâğıt kenarı bulunamadı.",
                                ara_goruntuler=ara if ara_goruntu_sakla else {},
                                sure_ms=(time.perf_counter() - bas) * 1000)
+        # Yön bulma: kâğıt yan ya da ters çekilmiş olabilir. Dört köşe işareti birbirinin aynısı
+        # olduğundan dört olası dönüşü (köşe sırasını kaydırarak) deneriz; baloncukların şablondaki
+        # yerlerine en çok oturduğu yön doğru yöndür.
+        noktalar = self.yonu_bul(goruntu, noktalar, yontem)
         duz = self.perspektif_duzelt(goruntu, noktalar, yontem)
         ara["4_duzeltilmis"] = duz
         duz_gri = self.on_isle(duz)

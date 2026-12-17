@@ -138,6 +138,21 @@ Tam tablo: [docs/sonuc_tablosu.md](docs/sonuc_tablosu.md). Başarısız örnekle
 
 ![Zor örnekler](docs/gorseller/zor_ornekler.png)
 
+## Gerçek telefon fotoğrafı sonuçları
+
+Form yazıcıdan basıldı, telefonla (bazıları yan, bazıları dik) çekildi; 6 fotoğraf `gercek_deneme/gercek_oku.py` ile okundu.
+
+| Kâğıt | Sonuç |
+|---|---|
+| 5 hazır doldurulmuş form (cevapları `gercek_deneme/dolu_formlar_cevaplar.csv`) | **100/100 soru doğru**, boş ve çift işaretler doğru uyarıldı |
+| 1 elle tükenmez kalemle doldurulmuş form | Okuma gözle doğrulandı; boş (2. soru) ve çift (6. soru) uyarıldı |
+
+Yan çekilen fotoğraflar ilk denemede 90° dönük okunuyordu; okuyucuya **yön bulma** eklendi (dört yön denenir, baloncukların şablona en çok oturduğu yön seçilir).
+
+| Yan çekilmiş fotoğraf | Okuma sonucu | Elle doldurulmuş form |
+|---|---|---|
+| ![](docs/gorseller/gercek_yan_cekim_foto.jpg) | ![](docs/gorseller/gercek_yan_cekim_sonuc.jpg) | ![](docs/gorseller/gercek_elle_doldurulmus_sonuc.jpg) |
+
 ## Arayüz ekran görüntüleri
 
 ![Boş form sekmesi](docs/gorseller/arayuz_1_bos_form.jpg)
