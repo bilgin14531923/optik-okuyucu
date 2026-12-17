@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Optik Cevap Kâğıdı Okuyucu – Proje Özeti</title>
+<style>
+  @page { size: A4; margin: 16mm 15mm; }
+  body { font-family: "Segoe UI", Arial, sans-serif; font-size: 10.5pt; color: #1d1d1f; line-height: 1.45; }
+  h1 { font-size: 20pt; margin: 0 0 2mm; color: #0b3d6b; }
+  h2 { font-size: 13pt; color: #0b3d6b; border-bottom: 1.5px solid #0b3d6b; padding-bottom: 1mm; margin: 6mm 0 2.5mm; }
+  .bilgi { color: #444; margin-bottom: 4mm; }
+  .bilgi b { color: #1d1d1f; }
+  table { border-collapse: collapse; width: 100%; font-size: 9.5pt; margin: 2mm 0; }
+  th, td { border: 1px solid #c8ccd2; padding: 1.4mm 2mm; text-align: left; }
+  th { background: #eef2f7; }
+  td.s, th.s { text-align: center; }
+  .iyi { color: #17733a; font-weight: 600; }
+  .kotu { color: #b3261e; font-weight: 600; }
+  img { max-width: 100%; display: block; margin: 2mm auto; }
+  .alt { font-size: 9pt; color: #555; text-align: center; margin-top: -1mm; }
+  .sayfa { page-break-before: always; }
+  ul { margin: 1mm 0 1mm 5mm; padding-left: 3mm; }
+  li { margin: 0.6mm 0; }
+  .kutu { background: #f5f7fa; border-left: 3px solid #0b3d6b; padding: 2mm 3mm; margin: 2mm 0; }
+  .iki { display: flex; gap: 4mm; }
+  .iki > div { flex: 1; }
+</style>
+</head>
+<body>
+
+<h1>Optik Cevap Kâğıdı Okuyucu</h1>
+<div class="bilgi">
+  <b>Ders:</b> Görüntü İşleme Teknikleri – Dönem Projesi (Konu 3, bireysel)<br>
+  <b>Hazırlayan:</b> Ahmet Bilgin – 255815051<br>
+  <b>GitHub:</b> https://github.com/bilgin14531923/optik-okuyucu
+</div>
+
+<h2>1. Amaç</h2>
+<p>Köşe işaretli kendi tasarladığımız optik formun telefonla çekilmiş fotoğrafını okuyan, cevap anahtarıyla
+karşılaştırıp puanlayan ve sonuçları CSV dosyasına yazan bir uygulama. Yalnız klasik görüntü işleme
+(Python + OpenCV + NumPy) kullanıldı; <b>derin öğrenme ya da hazır eğitilmiş model kullanılmadı</b>. Her şey
+işlemcide (CPU) çalışır.</p>
+
+<h2>2. Özellikler</h2>
+<ul>
+  <li>Basılabilir boş form üretimi: 20 soru, A–E şıkları, dört köşede siyah kare işaret (PNG ve PDF)</li>
+  <li>Fotoğraftan otomatik perspektif düzeltme ve eşikleme</li>
+  <li>Cevap baloncuklarını konturla bulma, piksel doluluk oranıyla işaretli şıkkı belirleme</li>
+  <li>Cevap anahtarıyla puanlama (doğru / yanlış / boş / çift), sonuçları CSV'ye yazma</li>
+  <li>Boş ve çift işaretli sorular için uyarı</li>
+  <li>Bütün sınıfın kâğıtlarını toplu okuma</li>
+  <li>Streamlit arayüzü: Boş form · Cevap anahtarı · Tek kâğıt oku (dosya veya kamera) · Toplu okuma</li>
+</ul>
+
+<h2>3. Yöntem – Fotoğraftan Puana</h2>
+<table>
+  <tr><th>#</th><th>Adım</th><th>Kullanılan yöntem (OpenCV)</th><th>Müfredat haftası</th></tr>
+  <tr><td>1</td><td>Ön işleme</td><td>Gri tonlama, Gauss bulanıklığı (5×5)</td><td>6 – Filtreleme</td></tr>
+  <tr><td>2</td><td>Köşe işaretlerini bulma</td><td>Uyarlamalı eşik, kontur, alan / en-boy / kareye yakınlık süzgeci; bulunamazsa kâğıt kenarı (dörtgen) yedeği</td><td>7 – Nesne tespiti, 11 – Özellik</td></tr>
+  <tr><td>3</td><td>Perspektif düzeltme</td><td>getPerspectiveTransform + warpPerspective</td><td>5 – Geometrik dönüşüm</td></tr>
+  <tr><td>4</td><td>Eşikleme</td><td>Uyarlamalı (ters) eşik + morfolojik açma; Otsu ile karşılaştırıldı</td><td>9 – Morfoloji, 10 – Segmentasyon</td></tr>
+  <tr><td>5</td><td>Baloncukları bulma</td><td>Kontur; alan, en-boy oranı ≈ 1, dairesellik süzgeci; satır/sütuna sıralama</td><td>7 – Nesne, 11 – Özellik</td></tr>
+  <tr><td>6</td><td>İşaretli şık</td><td>Her baloncuk maskesinde siyah piksel oranı; eşik 0,45</td><td>10 – Segmentasyon</td></tr>
+  <tr><td>7</td><td>Puanlama</td><td>Anahtarla karşılaştırma, boş / çift tespiti, CSV</td><td>–</td></tr>
+</table>
+<div class="kutu"><b>Karar kuralı:</b> Bir sorudaki en yüksek doluluk oranı 0,45'in altındaysa soru <b>BOŞ</b> sayılır.
+En yüksek iki oranın ikisi de eşiğin üstündeyse <b>ÇİFT</b> işaret sayılır. Öbür durumlarda en yüksek oranlı şık
+işaretli kabul edilir. Eşik, dolu ve boş baloncukların oran dağılımına (histogram) bakılarak seçildi
+(notebook'ta gösteriliyor).</div>
+
+<img src="gorseller/adim_adim.png" style="max-height:78mm">
+<div class="alt">Şekil 1 – İşlem adımları: fotoğraf → köşeler → düzeltilmiş kâğıt → eşik → baloncuklar → sonuç</div>
+
+<h2>4. Sınama Sonuçları</h2>
+<p>Sınama, bilgisayarda üretilmiş fotoğraf benzeri kâğıtlarla yapıldı: eğim, döndürme, gölge, ışık farkı,
+gürültü, bulanıklık ve JPEG sıkıştırması eklendi. Her profilde 20 kâğıt (400 soru) var.</p>
+<table>
+  <tr><th>Profil</th><th class="s">Kâğıt</th><th class="s">Soru doğruluğu</th><th class="s">Boş/çift tespiti</th><th class="s">Süre (ms/kâğıt)</th></tr>
+  <tr><td>Kolay</td><td class="s">20</td><td class="s iyi">%100</td><td class="s">44/44</td><td class="s">46</td></tr>
+  <tr><td>Eğik</td><td class="s">20</td><td class="s iyi">%100</td><td class="s">38/38</td><td class="s">45</td></tr>
+  <tr><td>Karanlık</td><td class="s">20</td><td class="s iyi">%100</td><td class="s">45/45</td><td class="s">48</td></tr>
+  <tr><td>Gölgeli</td><td class="s">20</td><td class="s iyi">%100</td><td class="s">42/42</td><td class="s">48</td></tr>
+  <tr><td>Bulanık</td><td class="s">20</td><td class="s iyi">%100</td><td class="s">33/33</td><td class="s">44</td></tr>
+  <tr><th>Toplam</th><th class="s">100</th><th class="s iyi">2000/2000</th><th class="s">202/202</th><th class="s">≈ 46</th></tr>
+</table>
+
+<h2>5. Başarısız Örnekler (bilerek zorlaştırılmış, her biri 10 kâğıt)</h2>
+<table>
+  <tr><th>Durum</th><th class="s">Soru doğruluğu</th><th>Neden</th></tr>
+  <tr><td>Köşe işareti kapalı</td><td class="s iyi">%100</td><td>Kâğıt kenarı yedeği kurtardı</td></tr>
+  <tr><td>Aşırı eğim (±35°, %30 perspektif)</td><td class="s kotu">%36</td><td>Köşe kareleri çok bozuluyor, ızgara kayıyor</td></tr>
+  <tr><td>Çok hafif kurşun kalem</td><td class="s kotu">%6,5</td><td>Doluluk oranı eşiğin altında kalıyor, işaretler boş okunuyor</td></tr>
+  <tr><td>Aşırı karanlık</td><td class="s kotu">%0</td><td>Kâğıt ile işaret arasındaki fark ayrım için yetmiyor</td></tr>
+  <tr><td>Çok bulanık (31×31)</td><td class="s kotu">%0</td><td>Kare işaretlerin köşeleri yuvarlanıyor, kare süzgecinden geçmiyor</td></tr>
+</table>
+<img src="gorseller/zor_ornekler.png" style="max-height:62mm">
+<div class="alt">Şekil 2 – Zorlaştırılmış örnekler</div>
+
+<div style="page-break-inside: avoid;">
+<h2>6. Arayüz</h2>
+<img src="gorseller/arayuz_2_tek_kagit.jpg" style="max-height:95mm">
+<div class="alt">Şekil 3 – Tek kâğıt okuma: doğru şıklar yeşil, yanlışlar kırmızı, boş/çift turuncu</div>
+</div>
+
+<div class="sayfa"></div>
+<h2>7. UML Diyagramları</h2>
+<img src="uml/sinif_diyagrami.png" style="max-height:118mm">
+<div class="alt">Şekil 4 – Sınıf diyagramı</div>
+<div class="iki">
+  <div><img src="uml/etkinlik_diyagrami.png" style="max-height:112mm"><div class="alt">Şekil 5 – Etkinlik diyagramı</div></div>
+  <div><img src="uml/kullanim_durumu_diyagrami.png" style="max-height:112mm"><div class="alt">Şekil 6 – Kullanım durumu diyagramı</div></div>
+</div>
+
+<div class="sayfa"></div>
+<h2>8. Proje Dosyaları</h2>
+<table>
+  <tr><th>Dosya / klasör</th><th>İçerik</th></tr>
+  <tr><td>arayuz.py</td><td>Streamlit arayüzü</td></tr>
+  <tr><td>optik/form.py</td><td>Form tasarımı ve basılabilir form çizimi</td></tr>
+  <tr><td>optik/okuyucu.py</td><td>OptikOkuyucu: köşe bulma, perspektif, eşik, baloncuk, doluluk</td></tr>
+  <tr><td>optik/puanlama.py</td><td>Cevap anahtarı, puanlama, CSV</td></tr>
+  <tr><td>optik/ornek_uret.py</td><td>Sınama için fotoğraf benzeri kâğıt üretimi</td></tr>
+  <tr><td>toplu_oku.py, degerlendir.py</td><td>Toplu okuma ve doğruluk ölçümü</td></tr>
+  <tr><td>notebook/Yontem_Adim_Adim.ipynb</td><td>Yöntemin adım adım gösterimi (çalıştırılmış)</td></tr>
+  <tr><td>docs/rapor.md</td><td>Teknik rapor</td></tr>
+  <tr><td>docs/uml/</td><td>Sınıf, etkinlik, kullanım durumu ve sıralama diyagramları</td></tr>
+  <tr><td>docs/demo.gif</td><td>Demo animasyonu</td></tr>
+  <tr><td>tests/</td><td>Otomatik testler (5 test, hepsi geçiyor)</td></tr>
+</table>
+
+<h2>9. Kurulum ve Çalıştırma</h2>
+<div class="kutu" style="font-family: Consolas, monospace; font-size: 9.5pt;">
+python -m venv .venv<br>
+.venv\Scripts\activate<br>
+pip install -r requirements.txt<br>
+streamlit run arayuz.py
+</div>
+<p>Tarayıcıda http://localhost:8501 adresi açılır. Kullanım: boş formu bas → doldur → telefonla çek → arayüzde
+"Tek kâğıt oku" ya da "Toplu okuma" sekmesine yükle.</p>
+
+<h2>10. Sınırlılıklar ve Geliştirme Fikirleri</h2>
+<ul>
+  <li>Sınamanın tamamı bilgisayarda üretilmiş fotoğraflarla yapıldı; gerçek telefon fotoğrafı sonuçları ayrıca eklenecek.</li>
+  <li>Ad Soyad ve öğrenci numarası alanı okunmuyor; öğrenci dosya adından tanınıyor. Numara için baloncuklu alan eklenebilir.</li>
+  <li>Çok hafif kurşun kalem için eşik, kâğıdın kendi boş baloncuklarına göre uyarlanabilir.</li>
+  <li>Aşırı karanlık fotoğraflar için CLAHE ile kontrast iyileştirme denenebilir.</li>
+</ul>
+
+</body>
+</html>
